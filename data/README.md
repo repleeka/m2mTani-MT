@@ -1,30 +1,21 @@
 # Data
 
-m2mTani-MT was trained on ≈2.95M parallel pairs (each text in a Tani language or Hindi paired with one or more
-English translations). **Most of it is Bible text, which is not redistributed here.** This folder has:
+m2mTani-MT was trained on ≈2.95M parallel pairs, each text in a Tani language or Hindi paired with one or more
+English translations. **The training corpus is not redistributed.** Most of it is Bible text that belongs to its
+publishers, and for several of the other sources the licence has not been confirmed with the rights holders.
 
-1. [`sample_2k_non_bible.parquet`](sample_2k_non_bible.parquet): **2,000 non-Bible pairs** in Apache Parquet
-   format, to show the data format and the non-Bible domains.
-2. Links to every **Bible source** used, so you can obtain the texts from their publishers.
+This page describes:
 
-## 1. Non-Bible sample: `sample_2k_non_bible.parquet`
+1. the **non-Bible data**, with a 2,000-pair sample that is **available on reasonable request**;
+2. **links to every Bible source** used, so you can obtain the texts from their publishers;
+3. the **layout** the fine-tuning notebook expects.
 
-Load it with pandas or Hugging Face `datasets`:
+## 1. Non-Bible data and the 2,000-pair sample
 
-```python
-import pandas as pd
-df = pd.read_parquet("data/sample_2k_non_bible.parquet")      # needs pyarrow: pip install pyarrow
-
-from datasets import load_dataset
-ds = load_dataset("parquet", data_files="data/sample_2k_non_bible.parquet", split="train")
-```
-
-| Column | Description |
-|---|---|
-| `language` | Apatani, Galo, Nyishi or Tagin |
-| `lang_code` | Model language code (`apt_Latn`, `adl_Latn`, `njz_Latn`, `tgj_Latn`) |
-| `source_text` | Text in the Tani language |
-| `english` | English translation |
+A sample of **2,000 non-Bible pairs** (500 each for Apatani, Galo, Nyishi and Tagin) is **available from the author
+on reasonable request** for non-commercial research. To ask for it, open an issue in this repository or contact the
+author listed in [`CITATION.cff`](../CITATION.cff). Say who you are and what you will use it for. The sample is
+shared on condition that it is not redistributed.
 
 | Language | Pairs | Content |
 |---|---:|---|
@@ -35,6 +26,15 @@ ds = load_dataset("parquet", data_files="data/sample_2k_non_bible.parquet", spli
 | **Total** | **2,000** | |
 
 **Adi is not in the sample:** every Adi pair in the training corpus is Bible text.
+
+The sample is one Apache Parquet file with these columns:
+
+| Column | Description |
+|---|---|
+| `language` | Apatani, Galo, Nyishi or Tagin |
+| `lang_code` | Model language code (`apt_Latn`, `adl_Latn`, `njz_Latn`, `tgj_Latn`) |
+| `source_text` | Text in the Tani language |
+| `english` | English translation |
 
 How the sample was drawn (seed 13, 500 pairs per language):
 
@@ -50,38 +50,10 @@ How the sample was drawn (seed 13, 500 pairs per language):
 Spelling is kept as in the sources. Apatani uses `’` for the glottal stop. Tagin dictionary entries carry a sense
 number, for example `ajar ( 2 )`.
 
-### Full training-data layout
-
-The fine-tuning notebook expects one CSV per language, with columns `<language>, english, source`, plus
-`tani_corpus.json` with Bible verse references:
-
-```
-mtani-corpora/
-├── Adi/adi_english_parallel.csv
-├── Apatani/apatani_english_parallel.csv
-├── Galo/galo_english_parallel.csv
-├── Hindi/hindi_english_parallel.csv
-├── Nyishi/nyishi_english_parallel.csv
-├── Tagin/tagin_english_parallel.csv
-└── tani_corpus.json
-```
-
-To try the pipeline on the sample, write one CSV per language in this layout, with the Tani text in a column named
-after the language (e.g. `tagin`), `english`, and any value in `source`.
-
-| Language | Pairs in the full training corpus |
-|---|---:|
-| Adi | 565,218 |
-| Apatani | 176,388 |
-| Galo | 171,894 |
-| Nyishi | 585,364 |
-| Tagin | 363,606 |
-| Hindi | 1,089,496 |
-
 ## 2. Bible sources (links only, not redistributed)
 
 Bible verses give the corpus its multi-way alignment: the same verse in several languages yields Tani ↔ Tani and
-Tani ↔ Hindi pairs. Please obtain the texts from their publishers and respect their licences.
+Tani ↔ Hindi pairs. Please obtain the texts from their publishers and respect their licences and terms of use.
 
 ### Tani and Hindi Bibles
 
@@ -92,8 +64,11 @@ Tani ↔ Hindi pairs. Please obtain the texts from their publishers and respect 
 | Galo | Galo New Testament | [bible.com: Galo](https://www.bible.com/languages/adl) |
 | Nyishi | Nyishi Bible (Old and New Testament) | [bible.com: Nyishi](https://www.bible.com/languages/njz) |
 | Tagin | *Anwnv Gamlv*, Tagin New Testament © 2018 The Word for the World International NECTAR, CC BY 4.0 | [ebible.org/tgj](https://ebible.org/tgj/) |
-| Hindi | Indian Revised Version (IRV) Hindi Bible 2019, CC BY-SA 4.0 | [ebible.org/hin2017](https://ebible.org/hin2017/) |
-| Hindi | Hindi Contemporary Version © Biblica | [ebible.org/hincv](https://ebible.org/hincv/) |
+| Hindi | Indian Revised Version (IRV) Hindi Bible 2019 © Bridge Connectivity Solutions, CC BY-SA 4.0 | [ebible.org/hin2017](https://ebible.org/hin2017/) |
+| Hindi | Hindi Contemporary Version © Biblica, CC BY-SA 4.0 | [ebible.org/hincv](https://ebible.org/hincv/) |
+
+The Tagin text in the corpus was converted from the published spelling to MRST spelling (*The Tagin Annotation
+Rule Book*, edition 5.0), so the downloaded text differs from the training text in spelling.
 
 ### English Bibles (pivot side)
 
@@ -123,6 +98,35 @@ Main versions:
 The full list is at [ebible.org/find](https://ebible.org/find/). An English version that was 90% or more identical,
 word for word, to one already kept was left out.
 
+## 3. Training-data layout
+
+The fine-tuning notebook expects one CSV per language, with columns `<language>, english, source`, plus
+`tani_corpus.json` with Bible verse references:
+
+```
+mtani-corpora/
+├── Adi/adi_english_parallel.csv
+├── Apatani/apatani_english_parallel.csv
+├── Galo/galo_english_parallel.csv
+├── Hindi/hindi_english_parallel.csv
+├── Nyishi/nyishi_english_parallel.csv
+├── Tagin/tagin_english_parallel.csv
+└── tani_corpus.json
+```
+
+Put your own parallel text in this layout: the Tani text in a column named after the language (e.g. `tagin`),
+`english`, and any value in `source`.
+
+| Language | Pairs in the full training corpus |
+|---|---:|
+| Adi | 565,218 |
+| Apatani | 176,388 |
+| Galo | 171,894 |
+| Nyishi | 585,364 |
+| Tagin | 363,606 |
+| Hindi | 1,089,496 |
+
 ## Licence
 
-The sample is released under [CC BY-NC 4.0](../LICENSE). Bible texts remain the property of their publishers.
+Bible texts remain the property of their publishers and are not redistributed here. The 2,000-pair sample is not
+distributed in this repository; it is shared on request under the conditions above.
