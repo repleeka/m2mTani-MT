@@ -7,7 +7,7 @@ authors:
     affiliation: "Department of Computer Science and Engineering, National Institute of Technology"
 license: CC-BY-NC-4.0
 repository-code: "https://github.com/YOUR_GITHUB_USERNAME/m2mTani-MT"
-url: "https://huggingface.co/YOUR_HF_USERNAME/m2mTani-MT"
+url: "https://huggingface.co/repleeka/m2mTani-MT"
 preferred-citation:
   type: unpublished
   title: "m2m-Tani-MT: Finetuning Multilingual Machine Translation Model for 5 Tani languages of Arunachal Pradesh"
